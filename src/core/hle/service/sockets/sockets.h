@@ -16,21 +16,35 @@ class System;
 
 namespace Service::Sockets {
 
+// Horizon's bsd service uses the Linux errno numbering.
 enum class Errno : u32 {
     SUCCESS = 0,
+    INTR = 4,
+    IO = 5,
     BADF = 9,
     AGAIN = 11,
+    ACCES = 13,
     INVAL = 22,
     MFILE = 24,
     PIPE = 32,
+    NOTSOCK = 88,
+    DESTADDRREQ = 89,
     MSGSIZE = 90,
+    OPNOTSUPP = 95,
+    ADDRINUSE = 98,
+    ADDRNOTAVAIL = 99,
+    NETDOWN = 100,
+    NETUNREACH = 101,
     CONNABORTED = 103,
     CONNRESET = 104,
+    NOBUFS = 105,
+    ISCONN = 106,
     NOTCONN = 107,
     TIMEDOUT = 110,
     CONNREFUSED = 111,
+    HOSTUNREACH = 113,
+    ALREADY = 114,
     INPROGRESS = 115,
-    ISCONN = 106,
 };
 
 enum class GetAddrInfoError : s32 {
