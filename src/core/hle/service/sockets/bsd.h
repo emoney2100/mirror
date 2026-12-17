@@ -28,6 +28,8 @@ class Socket;
 
 namespace Service::Sockets {
 
+class BsdEventFd;
+
 class BSD_USA final : public ServiceFramework<BSD_USA> {
 public:
     explicit BSD_USA(Core::System& system_, const char* name, bool is_user);
@@ -46,6 +48,7 @@ private:
 
     struct FileDescriptor {
         std::shared_ptr<Network::SocketBase> socket;
+        std::shared_ptr<BsdEventFd> eventfd;
         s32 flags = 0;
         bool is_connection_based = false;
     };
@@ -157,6 +160,8 @@ private:
     void ExecuteWork(HLERequestContext& ctx, Work work);
 
     std::pair<s32, Errno> SocketImpl(Domain domain, Type type, Protocol protocol);
+    std::pair<s32, Errno> EventFdImpl(u64 initval, u32 flags);
+    std::shared_ptr<BsdEventFd> GetEventFd(s32 fd) const noexcept;
     std::pair<s32, Errno> PollImpl(std::vector<u8>& write_buffer, std::span<const u8> read_buffer, s32 nfds, s32 timeout);
     std::pair<s32, Errno> AcceptImpl(s32 fd, std::vector<u8>& write_buffer);
     Errno BindImpl(s32 fd, std::span<const u8> addr);
