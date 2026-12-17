@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Builds one standalone arm64 test APK for this branch with the existing
+# .ci/android/build.sh. It only runs for a push whose head commit message
+# contains [build-android-apk], so ordinary pushes cost no runner time.
+name: Android test APK
+
+on:
+  push:
+    branches:
+      - fix/android-network-stability
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-test-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-arm64:
+    if: contains(github.event.head_commit.message, '[build-android-apk]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      NDK_VERSION: "30.0.16248370"
+      CMAKE_VERSION: "3.31.6"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Install host tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq glslang-tools
+          glslangValidator --version | head -1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install NDK and CMake
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "cmake;${CMAKE_VERSION}" "platforms;android-36" > /dev/null
+          "$SDKM" --install "ndk;${NDK_VERSION}" > /dev/null \
+            || "$SDKM" --channel=3 --install "ndk;${NDK_VERSION}" > /dev/null
+          ls "$ANDROID_HOME/ndk"
+
+      # relWithDebInfo is the existing variant with its own application id
+      # (dev.eden.eden_emulator.relWithDebInfo), so it installs alongside the
+      # release and nightly builds. Native code is built with Release
+      # optimisations so performance is comparable to the nightly.
+      # CMake configure copies SDL's Java sources into externals/generated,
+      # but on a clean checkout Gradle compiles Kotlin before configuring
+      # CMake, so run the configure task on its own first.
+      - name: Configure native build
+        working-directory: src/android
+        run: |
+          ./gradlew ":app:configureCMakeRelease[arm64-v8a]" \
+            -PYUZU_ANDROID_ARGS="-DCMAKE_BUILD_TYPE=Release -DUSE_CCACHE=false" \
+            -Pnightly=false
+          test -d ../../externals/generated/sdl/java
+
+      - name: Build
+        run: .ci/android/build.sh -b RelWithDebInfo -DCMAKE_BUILD_TYPE=Release
+
+      - name: Report native build type and checksums
+        run: |
+          grep -h "^CMAKE_BUILD_TYPE" src/android/app/.cxx/*/*/arm64-v8a/CMakeCache.txt || true
+          cd artifacts
+          ls -l
+          sha256sum *.apk | tee SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eden-network-fix-arm64-apk
+          path: |
+            artifacts/*.apk
+            artifacts/SHA256SUMS.txt
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error

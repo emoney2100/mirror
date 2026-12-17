@@ -52,6 +52,15 @@ enum class Errno {
     MSGSIZE,
     INPROGRESS,
     ISCONN,
+    DESTADDRREQ,
+    NOTSOCK,
+    OPNOTSUPP,
+    ADDRINUSE,
+    ADDRNOTAVAIL,
+    NOBUFS,
+    ALREADY,
+    INTR,
+    ACCES,
     OTHER,
 };
 

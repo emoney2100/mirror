@@ -44,9 +44,39 @@ Errno Translate(Network::Errno value) {
         return Errno::INPROGRESS;
     case Network::Errno::ISCONN:
         return Errno::ISCONN;
+    case Network::Errno::MSGSIZE:
+        return Errno::MSGSIZE;
+    case Network::Errno::HOSTUNREACH:
+        return Errno::HOSTUNREACH;
+    case Network::Errno::NETDOWN:
+        return Errno::NETDOWN;
+    case Network::Errno::NETUNREACH:
+        return Errno::NETUNREACH;
+    case Network::Errno::DESTADDRREQ:
+        return Errno::DESTADDRREQ;
+    case Network::Errno::NOTSOCK:
+        return Errno::NOTSOCK;
+    case Network::Errno::OPNOTSUPP:
+        return Errno::OPNOTSUPP;
+    case Network::Errno::ADDRINUSE:
+        return Errno::ADDRINUSE;
+    case Network::Errno::ADDRNOTAVAIL:
+        return Errno::ADDRNOTAVAIL;
+    case Network::Errno::NOBUFS:
+        return Errno::NOBUFS;
+    case Network::Errno::ALREADY:
+        return Errno::ALREADY;
+    case Network::Errno::INTR:
+        return Errno::INTR;
+    case Network::Errno::ACCES:
+        return Errno::ACCES;
+    case Network::Errno::OTHER:
+        // The host error was already logged when it was translated. Never report a failed
+        // operation to the guest as a success.
+        return Errno::IO;
     default:
         UNIMPLEMENTED_MSG("Unimplemented errno={}", value);
-        return Errno::SUCCESS;
+        return Errno::IO;
     }
 }
 

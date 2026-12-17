@@ -158,6 +158,24 @@ Errno TranslateNativeError(int e, CallType call_type = CallType::Other) {
         return Errno::INPROGRESS;
     case WSAEISCONN:
         return Errno::ISCONN;
+    case WSAEDESTADDRREQ:
+        return Errno::DESTADDRREQ;
+    case WSAENOTSOCK:
+        return Errno::NOTSOCK;
+    case WSAEOPNOTSUPP:
+        return Errno::OPNOTSUPP;
+    case WSAEADDRINUSE:
+        return Errno::ADDRINUSE;
+    case WSAEADDRNOTAVAIL:
+        return Errno::ADDRNOTAVAIL;
+    case WSAENOBUFS:
+        return Errno::NOBUFS;
+    case WSAEALREADY:
+        return Errno::ALREADY;
+    case WSAEINTR:
+        return Errno::INTR;
+    case WSAEACCES:
+        return Errno::ACCES;
     default:
         UNIMPLEMENTED_MSG("Unimplemented errno={}", e);
         return Errno::OTHER;
@@ -299,6 +317,24 @@ Errno TranslateNativeError(int e, CallType call_type = CallType::Other) {
         return Errno::INPROGRESS;
     case EISCONN:
         return Errno::ISCONN;
+    case EDESTADDRREQ:
+        return Errno::DESTADDRREQ;
+    case ENOTSOCK:
+        return Errno::NOTSOCK;
+    case EOPNOTSUPP:
+        return Errno::OPNOTSUPP;
+    case EADDRINUSE:
+        return Errno::ADDRINUSE;
+    case EADDRNOTAVAIL:
+        return Errno::ADDRNOTAVAIL;
+    case ENOBUFS:
+        return Errno::NOBUFS;
+    case EALREADY:
+        return Errno::ALREADY;
+    case EINTR:
+        return Errno::INTR;
+    case EACCES:
+        return Errno::ACCES;
     default:
         UNIMPLEMENTED_MSG("Unimplemented errno={} ({})", e, strerror(e));
         return Errno::OTHER;
