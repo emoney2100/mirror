@@ -60,6 +60,17 @@ jobs:
       # (dev.eden.eden_emulator.relWithDebInfo), so it installs alongside the
       # release and nightly builds. Native code is built with Release
       # optimisations so performance is comparable to the nightly.
+      # CMake configure copies SDL's Java sources into externals/generated,
+      # but on a clean checkout Gradle compiles Kotlin before configuring
+      # CMake, so run the configure task on its own first.
+      - name: Configure native build
+        working-directory: src/android
+        run: |
+          ./gradlew ":app:configureCMakeRelease[arm64-v8a]" \
+            -PYUZU_ANDROID_ARGS="-DCMAKE_BUILD_TYPE=Release -DUSE_CCACHE=false" \
+            -Pnightly=false
+          test -d ../../externals/generated/sdl/java
+
       - name: Build
         run: .ci/android/build.sh -b RelWithDebInfo -DCMAKE_BUILD_TYPE=Release
 
