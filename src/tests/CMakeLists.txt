@@ -21,6 +21,7 @@ add_executable(tests
     core/file_sys/program_metadata.cpp
     core/loader/extracted_nsp.cpp
     core/internal_network/network.cpp
+    video_core/fermi2d_swizzle.cpp
     video_core/memory_tracker.cpp
     input_common/calibration_configuration_job.cpp
 )
