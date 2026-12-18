@@ -65,7 +65,13 @@ void Fermi2D::Blit() {
     UNIMPLEMENTED_IF_MSG(regs.operation != Operation::SrcCopy, "Operation is not copy");
     UNIMPLEMENTED_IF_MSG(regs.src.layer != 0, "Source layer is not zero");
     UNIMPLEMENTED_IF_MSG(regs.dst.layer != 0, "Destination layer is not zero");
-    UNIMPLEMENTED_IF_MSG(regs.src.depth != 1, "Source depth is not one");
+    UNIMPLEMENTED_IF_MSG(regs.src.depth != 1,
+                         "Source depth is not one: depth={} layer={} block={}x{}x{} format={} "
+                         "size={}x{} addr={:#x}",
+                         regs.src.depth, regs.src.layer, regs.src.block_width.Value(),
+                         regs.src.block_height.Value(), regs.src.block_depth.Value(),
+                         static_cast<u32>(regs.src.format), regs.src.width, regs.src.height,
+                         regs.src.Address());
     UNIMPLEMENTED_IF_MSG(regs.clip_enable != 0, "Clipped blit enabled");
 
     const auto& args = regs.pixels_from_memory;

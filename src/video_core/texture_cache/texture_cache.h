@@ -149,6 +149,20 @@ void TextureCache<P>::RunGarbageCollector() {
             runtime.Finish();
             SwizzleImage(*gpu_memory, image.gpu_addr, image.info, copies, map.mapped_span, swizzle_data_buffer);
         }
+        if (!must_download && True(image.flags & ImageFlagBits::GpuModified) &&
+            False(image.flags & ImageFlagBits::CpuModified)) {
+            // Bounded diagnostic: GPU-only contents are dropped without a download.
+            static u64 gc_discard_count = 0;
+            ++gc_discard_count;
+            if (gc_discard_count <= 16 || (gc_discard_count & 1023) == 0) {
+                LOG_WARNING(HW_GPU,
+                            "GC deleted GPU-modified image without download (#{}): "
+                            "gpu_addr={:#x} size={}x{}x{} format={}",
+                            gc_discard_count, image.gpu_addr, image.info.size.width,
+                            image.info.size.height, image.info.size.depth,
+                            static_cast<u32>(image.info.format));
+            }
+        }
         if (True(image.flags & ImageFlagBits::Tracked)) {
             UntrackImage(image, image_id);
         }
@@ -1154,6 +1168,21 @@ void TextureCache<P>::RefreshContents(Image& image, ImageId image_id) {
     }
 
     image.flags &= ~ImageFlagBits::CpuModified;
+
+    if (True(image.flags & ImageFlagBits::GpuModified)) {
+        // Bounded diagnostic: GPU-written contents are being replaced by guest memory.
+        static u64 gpu_overwrite_count = 0;
+        ++gpu_overwrite_count;
+        if (gpu_overwrite_count <= 16 || (gpu_overwrite_count & 1023) == 0) {
+            LOG_WARNING(HW_GPU,
+                        "GPU-modified image re-uploaded from guest memory (#{}): gpu_addr={:#x} "
+                        "size={}x{}x{} layers={} levels={} format={} type={}",
+                        gpu_overwrite_count, image.gpu_addr, image.info.size.width,
+                        image.info.size.height, image.info.size.depth,
+                        image.info.resources.layers, image.info.resources.levels,
+                        static_cast<u32>(image.info.format), static_cast<u32>(image.info.type));
+        }
+    }
 
     TrackImage(image, image_id);
 
