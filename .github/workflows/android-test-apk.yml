@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# Builds one standalone arm64 test APK for this branch with the existing
+# Builds one standalone arm64 test APK for these branches with the existing
 # .ci/android/build.sh. It only runs for a push whose head commit message
 # contains [build-android-apk], so ordinary pushes cost no runner time.
 name: Android test APK
@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - fix/android-network-stability
+      - fix/fermi2d-text-rendering
 
 permissions:
   contents: read
@@ -83,7 +84,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: eden-network-fix-arm64-apk
+          name: ${{ github.ref_name == 'fix/fermi2d-text-rendering' && 'eden-fermi2d-diag-arm64-apk' || 'eden-network-fix-arm64-apk' }}
           path: |
             artifacts/*.apk
             artifacts/SHA256SUMS.txt
